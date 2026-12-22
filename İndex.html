@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mudin Ki - Assistant</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #05070b;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    main { width: 100%; padding: 25px; }
+    h1 { font-size: 32px; letter-spacing: 3px; }
+    .core {
+      width: 190px;
+      height: 190px;
+      margin: 55px auto 35px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #75eaff, #1765a8 40%, #071326 72%);
+      box-shadow: 0 0 35px #168bff, 0 0 90px #0754a8;
+      animation: pulse 2s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(.95); box-shadow: 0 0 25px #168bff; }
+      to { transform: scale(1.06); box-shadow: 0 0 75px #168bff; }
+    }
+    button {
+      background: #087bd5;
+      color: white;
+      border: 0;
+      border-radius: 30px;
+      padding: 15px 28px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #status { color: #8cb8d8; margin: 25px; }
+    .apps { margin-top: 40px; color: #9daaba; word-spacing: 18px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MUDIN KI</h1>
+    <p>YOUR PERSONAL AI ASSISTANT</p>
+    <div class="core"></div>
+    <button id="mic">🎙️ Jarvis'i başlat</button>
+    <p id="status">Seni dinlemeye hazırım.</p>
+    <div class="apps">GMAIL · WHATSAPP · OFFICE</div>
+  </main>
+  <script>
+    const button = document.getElementById("mic");
+    const status = document.getElementById("status");
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition;
+    let active = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = navigator.language || "tr-TR";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onresult = event => {
+        const words = event.results[0][0].transcript;
+        status.textContent = "Duydum: " + words;
+        const speech = new SpeechSynthesisUtterance(
+          "Seni duydum. Henüz yapay zeka bağlantım kurulmadı."
+        );
+        speech.lang = recognition.lang;
+        speechSynthesis.speak(speech);
+      };
+
+      recognition.onend = () => {
+        active = false;
+        button.textContent = "🎙️ Jarvis'i başlat";
+      };
+
+      recognition.onerror = () => {
+        status.textContent = "Mikrofon iznini ve tarayıcı ayarlarını kontrol et.";
+      };
+    }
+
+    button.onclick = () => {
+      if (!recognition) {
+        status.textContent = "Ses tanıma bu tarayıcıda desteklenmiyor.";
+        return;
+      }
+      if (!active) {
+        active = true;
+        button.textContent = "⏹ Dinlemeyi durdur";
+        status.textContent = "Dinliyorum...";
+        recognition.start();
+      } else {
+        recognition.stop();
+        active = false;
+      }
+    };
+  </script>
+</body>
+</html>
